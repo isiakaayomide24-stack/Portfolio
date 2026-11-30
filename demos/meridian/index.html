@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meridian — Find the hour that works</title>
+  <meta name="description" content="Meridian is a 24-hour meeting planner for distributed teams. Add cities, see the overlap, and find an hour that works for everyone." />
+  <meta name="author" content="Ayomide Isiaka" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f2efe6" />
+  <meta property="og:title" content="Meridian — Working-hours planner" />
+  <meta property="og:description" content="Find the hour that works. A 24-hour overlap planner for teams spread across time zones." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="preview.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316170f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23f2efe6' stroke-width='2'/%3E%3Cpath d='M32 18v14l9 6' fill='none' stroke='%23f2efe6' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23bf3f1b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="top">
+  <a class="skip" href="#planner">Skip to planner</a>
+
+  <header class="masthead">
+    <a class="brand" href="#top" aria-label="Meridian, back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Meridian</span>
+      <span class="brand-sub">Working-hours planner</span>
+    </a>
+    <div class="clock" aria-label="Current time in the reference city">
+      <span class="clock-zone" id="clockZone">—</span>
+      <span class="clock-time" id="clockTime">--:--:--</span>
+      <span class="clock-date" id="clockDate">—</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="intro-main">
+        <p class="eyebrow">For teams that never share a sunrise</p>
+        <h1>Find the hour<br />that <em>works.</em></h1>
+      </div>
+      <div class="intro-side">
+        <p>Meridian lays a full day across every city on your team. Working hours glow, nights recede, and the columns where they meet are the hours worth booking.</p>
+        <p class="intro-note">No accounts. No calendars. Just the day, mapped.</p>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Plan settings">
+      <div class="control">
+        <span class="control-label" id="dateLabel">Day</span>
+        <div class="date-row">
+          <button class="square" id="prevDay" type="button" aria-label="Previous day">&#8592;</button>
+          <input type="date" id="dateInput" aria-labelledby="dateLabel" />
+          <button class="square" id="nextDay" type="button" aria-label="Next day">&#8594;</button>
+          <button class="text-btn" id="todayBtn" type="button">Today</button>
+        </div>
+      </div>
+      <div class="control">
+        <label class="control-label" for="baseSelect">Reference city</label>
+        <div class="select-wrap">
+          <select id="baseSelect"></select>
+        </div>
+      </div>
+      <div class="control">
+        <span class="control-label">Working hours</span>
+        <div class="hours-row">
+          <div class="select-wrap">
+            <select id="startSelect" aria-label="Working hours start"></select>
+          </div>
+          <span class="hours-sep">to</span>
+          <div class="select-wrap">
+            <select id="endSelect" aria-label="Working hours end"></select>
+          </div>
+        </div>
+      </div>
+      <div class="control">
+        <span class="control-label" id="meetingLabel">Meeting</span>
+        <div class="segmented" role="group" aria-labelledby="meetingLabel">
+          <button type="button" data-duration="30">30m</button>
+          <button type="button" data-duration="60">1h</button>
+          <button type="button" data-duration="90">90m</button>
+        </div>
+      </div>
+      <div class="control control-share">
+        <button class="share-btn" id="shareBtn" type="button">Copy link</button>
+      </div>
+    </section>
+
+    <section class="planner" id="planner" aria-label="Overlap planner">
+      <div class="board">
+        <div class="board-head">
+          <div>
+            <h2>24-hour overlap</h2>
+            <p class="board-meta" id="boardMeta">—</p>
+          </div>
+          <div class="legend" aria-label="Legend">
+            <span><i class="swatch swatch-work" aria-hidden="true"></i>In hours</span>
+            <span><i class="swatch swatch-awake" aria-hidden="true"></i>Awake</span>
+            <span><i class="swatch swatch-night" aria-hidden="true"></i>Off hours</span>
+            <span><i class="swatch swatch-weekend" aria-hidden="true"></i>Weekend</span>
+          </div>
+        </div>
+        <p class="readout" id="readout" aria-live="polite">Hover any cell to read its local time.</p>
+        <div class="grid-wrap" id="gridWrap">
+          <table class="grid" id="grid">
+            <caption class="sr-only">Working hours for each selected city across the 24 hours of the reference day. Columns where every row is highlighted are shared working hours.</caption>
+            <colgroup>
+              <col class="col-city" />
+              <col span="24" />
+            </colgroup>
+            <thead id="gridHead"></thead>
+            <tbody id="gridBody"></tbody>
+          </table>
+        </div>
+        <p class="grid-note"><span class="scroll-hint">Scroll sideways for the full day. </span>Every column is one real hour of the reference day. Weekends are treated as off. <span id="dstNote"></span></p>
+      </div>
+
+      <aside class="rail">
+        <section class="panel" aria-labelledby="citiesTitle">
+          <div class="panel-head">
+            <h2 id="citiesTitle">Cities</h2>
+            <span id="cityCount">0 / 8</span>
+          </div>
+          <ul class="city-list" id="cityList"></ul>
+          <div class="add" id="addWrap">
+            <label class="sr-only" for="citySearch">Add a city</label>
+            <input type="text" id="citySearch" role="combobox" aria-expanded="false" aria-controls="cityOptions" aria-autocomplete="list" placeholder="Add a city — Berlin, Tokyo…" autocomplete="off" />
+            <ul class="options" id="cityOptions" role="listbox" aria-label="City matches" hidden></ul>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="windowsTitle">
+          <div class="panel-head">
+            <h2 id="windowsTitle">Best windows</h2>
+            <span id="windowCount">—</span>
+          </div>
+          <ol class="windows-list" id="windowList"></ol>
+          <p class="panel-note" id="windowNote"></p>
+          <button class="copy-btn" id="copyPlan" type="button">Copy plan</button>
+        </section>
+      </aside>
+    </section>
+
+    <section class="method" aria-labelledby="methodTitle">
+      <div class="method-inner">
+        <div class="method-head">
+          <p class="eyebrow">Method</p>
+          <h2 id="methodTitle">How the grid is built</h2>
+        </div>
+        <ol>
+          <li>
+            <span>01</span>
+            <h3>Real zone data</h3>
+            <p>Every cell is calculated from the browser's IANA time-zone database, so daylight-saving changes are already accounted for.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Weekends are off</h3>
+            <p>Saturday and Sunday are excluded from suggested windows. Widen the working hours above if your team keeps a different week.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Nothing leaves the tab</h3>
+            <p>Your plan lives in the address bar and in local storage. There is no account, no tracking, and no server behind it.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Meridian &middot; <span id="year">2026</span> Ayomide Isiaka</span>
+    <span>Local-first &middot; No tracking</span>
+    <span class="footer-links">
+      <a href="https://isiakaayomide24-stack.github.io/Portfolio/">Portfolio</a>
+      <a href="https://github.com/isiakaayomide24-stack/meridian">Source</a>
+    </span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
