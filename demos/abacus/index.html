@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abacus — A spreadsheet from scratch</title>
+<meta name="description" content="Abacus is a browser spreadsheet with a hand-written calculation engine: formula parser, dependency graph, live recalculation, CSV import and export.">
+<meta name="author" content="Ayomide Isiaka">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#sheet">Skip to the sheet</a>
+
+<header class="masthead">
+  <div class="masthead-top">
+    <span>Abacus / Sheet 01</span>
+    <span>Hand-built by Ayomide Isiaka</span>
+  </div>
+  <div class="masthead-main">
+    <div>
+      <h1>Abacus<span class="dot">.</span></h1>
+      <p class="lede">A spreadsheet with a calculation engine written by hand.</p>
+    </div>
+    <div class="aside">
+      <p>Type a formula, edit a figure, and the sheet resolves every dependency in the tab. No account, no upload, no build step.</p>
+      <ul class="spec">
+        <li>Parser</li>
+        <li>Dependency graph</li>
+        <li>1,560 cells</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="app" id="sheet" aria-label="Spreadsheet">
+    <div class="app-head">
+      <div class="sheet-id">
+        <span class="sheet-index">01</span>
+        <span class="sheet-name">Runway</span>
+        <span class="sheet-tag">live model</span>
+      </div>
+      <div class="sheet-meta">
+        <span id="sheetMeta">26 × 60</span>
+        <span class="sep">·</span>
+        <span id="saveText">Ready</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tools">
+        <button class="tb" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+        <button class="tb" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+        <span class="rule"></span>
+        <button class="tb" data-cmd="left" title="Align left" aria-label="Align left"><span class="al al-l"></span></button>
+        <button class="tb" data-cmd="center" title="Align centre" aria-label="Align centre"><span class="al al-c"></span></button>
+        <button class="tb" data-cmd="right" title="Align right" aria-label="Align right"><span class="al al-r"></span></button>
+        <select id="formatSelect" aria-label="Number format">
+          <option value="auto">Auto</option>
+          <option value="number">Number</option>
+          <option value="currency">Currency</option>
+          <option value="percent">Percent</option>
+          <option value="integer">Integer</option>
+        </select>
+      </div>
+      <div class="tools">
+        <button class="tb wide" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button class="tb wide" data-cmd="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <span class="rule"></span>
+        <button class="tb label" data-cmd="import" title="Import a CSV file">Import</button>
+        <button class="tb label" data-cmd="export" title="Download the used range as CSV">Export</button>
+        <button class="tb label" data-cmd="reset" title="Restore the sample model">Reset</button>
+      </div>
+    </div>
+
+    <div class="formula-bar">
+      <span class="name-box" id="nameBox">A1</span>
+      <span class="fx">fx</span>
+      <input id="formulaInput" type="text" spellcheck="false" autocomplete="off" aria-label="Formula for the active cell" placeholder="Type a value or a formula">
+    </div>
+
+    <div class="grid-wrap" id="gridWrap">
+      <div class="grid" id="grid" role="grid" tabindex="0" aria-label="Runway sheet" aria-rowcount="61" aria-colcount="27"></div>
+    </div>
+
+    <div class="status">
+      <span id="selectionInfo">A1</span>
+      <span id="stats"></span>
+      <span class="hint">Type to replace · F2 to edit · Enter to commit</span>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="notesTitle">
+    <div class="notes-head">
+      <span class="num">02 / Method</span>
+      <h2 id="notesTitle">What is actually running</h2>
+    </div>
+
+    <div class="notes-grid">
+      <article>
+        <span class="n">01</span>
+        <h3>Parser</h3>
+        <p>Every formula is tokenised, then parsed by recursive descent. References, ranges, text, comparisons and function calls all pass through one grammar. The tree is evaluated lazily, which is why <code>IF</code> can guard a branch that would otherwise divide by zero.</p>
+      </article>
+      <article>
+        <span class="n">02</span>
+        <h3>Recalculation</h3>
+        <p>Values are memoised for the length of one pass and evaluated depth-first. A visiting set marks the current path; if a reference loops back, the cell resolves to <code>#CYCLE!</code> instead of hanging the tab. There is no recalc button — every edit triggers a fresh pass.</p>
+      </article>
+      <article>
+        <span class="n">03</span>
+        <h3>Surface</h3>
+        <p>The grid is 1,560 cells and one floating editor. Keyboard handling follows spreadsheet conventions: arrows move, Shift extends, Enter commits, Escape cancels. Edits are snapshotted for undo and written to <code>localStorage</code> after a short delay.</p>
+      </article>
+    </div>
+
+    <div class="ref">
+      <div class="ref-main">
+        <h3>Functions</h3>
+        <ul class="fn-list">
+          <li><code>SUM</code> Adds numbers</li>
+          <li><code>AVERAGE</code> Mean of numbers</li>
+          <li><code>MIN</code> Smallest number</li>
+          <li><code>MAX</code> Largest number</li>
+          <li><code>COUNT</code> Numeric cells</li>
+          <li><code>COUNTA</code> Non-empty cells</li>
+          <li><code>IF</code> Conditional branch</li>
+          <li><code>IFERROR</code> Fallback on error</li>
+          <li><code>AND</code> Every test true</li>
+          <li><code>OR</code> Any test true</li>
+          <li><code>NOT</code> Invert a test</li>
+          <li><code>ROUND</code> Round to digits</li>
+          <li><code>ABS</code> Absolute value</li>
+          <li><code>SQRT</code> Square root</li>
+          <li><code>POWER</code> Raise a number</li>
+          <li><code>MOD</code> Remainder</li>
+          <li><code>CONCAT</code> Join text</li>
+          <li><code>LEN</code> Text length</li>
+          <li><code>LEFT</code> First characters</li>
+          <li><code>RIGHT</code> Last characters</li>
+          <li><code>MID</code> Middle characters</li>
+          <li><code>UPPER</code> Uppercase text</li>
+          <li><code>LOWER</code> Lowercase text</li>
+          <li><code>TRIM</code> Collapse spaces</li>
+        </ul>
+        <p class="fine">References accept <code>$</code> anchors. Ranges use <code>A1:B8</code>. Errors are explicit: <code>#REF!</code>, <code>#VALUE!</code>, <code>#DIV/0!</code>, <code>#NAME?</code>, <code>#CYCLE!</code>.</p>
+      </div>
+
+      <div class="ref-side">
+        <h3>Keyboard</h3>
+        <dl class="keys">
+          <div><dt>Arrows</dt><dd>Move one cell</dd></div>
+          <div><dt>Shift + arrows</dt><dd>Extend selection</dd></div>
+          <div><dt>F2 / double-click</dt><dd>Edit the active cell</dd></div>
+          <div><dt>Enter / Tab</dt><dd>Commit, then move</dd></div>
+          <div><dt>Escape</dt><dd>Cancel the edit</dd></div>
+          <div><dt>Delete</dt><dd>Clear contents</dd></div>
+          <div><dt>Ctrl + B / I</dt><dd>Bold, italic</dd></div>
+          <div><dt>Ctrl + Z / Shift Z</dt><dd>Undo, redo</dd></div>
+          <div><dt>Ctrl + C / V</dt><dd>Copy, paste</dd></div>
+        </dl>
+        <h3>Storage</h3>
+        <p class="fine">The sheet autosaves to this browser. Export writes the used range as CSV values; import drops a CSV in at A1. Reset restores the sample model. Nothing leaves the tab.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-in">
+    <span class="footer-mark">Abacus</span>
+    <p>Built by Ayomide Isiaka. MIT licensed. <a href="https://github.com/isiakaayomide24-stack/abacus">Source on GitHub</a>.</p>
+    <span class="footer-meta">No framework · No build step</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+<script src="script.js"></script>
+</body>
+</html>

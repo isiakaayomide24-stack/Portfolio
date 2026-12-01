@@ -5,7 +5,7 @@ A hand-built personal portfolio for Ayomide Isiaka. Dark, developer-focused, no 
 ## What's inside
 
 - **Hero** — large typographic intro with a live terminal panel and local clock.
-- **Selected work** — Nova, Ciphera and Meridian as full index rows, each linking to a working build inside this repository.
+- **Selected work** — Nova, Ciphera, Meridian and Abacus as full index rows, each linking to a working build inside this repository.
 - **About** — short, specific, and free of buzzwords.
 - **Stack** — the tools actually used across these projects.
 - **Contact** — direct email plus a form that composes a message in the visitor's mail app.
@@ -21,11 +21,12 @@ portfolio/
 ├── demos/
 │   ├── nova/           # live Nova build (HTML, CSS, JS)
 │   ├── ciphera/        # live Ciphera build (HTML, CSS, JS)
-│   └── meridian/       # live Meridian build (HTML, CSS, JS)
+│   ├── meridian/       # live Meridian build (HTML, CSS, JS)
+│   └── abacus/         # live Abacus build (HTML, CSS, JS)
 └── README.md
 ```
 
-The `demos` folder contains complete copies of all three projects, so every project row on the site opens something real. The standalone repositories remain the source of truth for each app.
+The `demos` folder contains complete copies of all four projects, so every project row on the site opens something real. The standalone repositories remain the source of truth for each app.
 
 ## Run it locally
 
